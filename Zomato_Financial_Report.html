@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zomato — Financial Analyst Report 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --blue: #1a5fb4;
+  --blue-light: #e8f0fb;
+  --blue-mid: #4a90d9;
+  --teal: #1d9e75;
+  --teal-light: #e1f5ee;
+  --red: #c0392b;
+  --red-light: #fdf0ee;
+  --amber: #b45309;
+  --amber-light: #fef3c7;
+  --green: #2d6a1e;
+  --green-light: #ecf9e8;
+  --gray: #6b7280;
+  --gray-light: #f4f4f2;
+  --dark: #1a1a1a;
+  --ink: #2c2c2c;
+  --rule: #e2e2de;
+  --white: #ffffff;
+  --serif: 'DM Serif Display', Georgia, serif;
+  --sans: 'Instrument Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: #f7f6f2;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+.page { max-width: 900px; margin: 0 auto; padding: 0 24px 80px; }
+
+/* ── HERO ── */
+.hero {
+  background: var(--dark);
+  color: white;
+  padding: 56px 48px 40px;
+  margin-bottom: 0;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 320px; height: 320px;
+  border-radius: 50%;
+  background: rgba(26,95,180,0.15);
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: 200px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(29,158,117,0.1);
+}
+.hero-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.hero-tag::before { content: ''; display: block; width: 24px; height: 1px; background: var(--teal); }
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(36px, 6vw, 56px);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  margin-bottom: 8px;
+}
+.hero h1 span { color: var(--blue-mid); }
+.hero-sub {
+  font-size: 14px;
+  color: rgba(255,255,255,0.55);
+  font-family: var(--mono);
+  margin-top: 12px;
+}
+.hero-meta {
+  display: flex; gap: 32px; margin-top: 32px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 24px;
+}
+.hero-metric { display: flex; flex-direction: column; gap: 3px; }
+.hero-metric-val {
+  font-family: var(--serif);
+  font-size: 28px;
+  color: white;
+  line-height: 1;
+}
+.hero-metric-val.up { color: #6ee7b7; }
+.hero-metric-val.down { color: #fca5a5; }
+.hero-metric-lbl { font-size: 11px; color: rgba(255,255,255,0.45); font-family: var(--mono); letter-spacing: .06em; }
+
+/* ── NAV TABS ── */
+.nav-strip {
+  background: var(--dark);
+  display: flex; gap: 0;
+  overflow-x: auto;
+  border-bottom: 2px solid var(--blue);
+}
+.nav-tab {
+  padding: 12px 20px;
+  font-size: 12px;
+  font-family: var(--mono);
+  letter-spacing: .05em;
+  color: rgba(255,255,255,0.45);
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: color .2s;
+  text-decoration: none;
+}
+.nav-tab:hover { color: rgba(255,255,255,0.8); }
+.nav-tab.active { color: white; border-bottom-color: var(--blue-mid); }
+
+/* ── SECTION ── */
+.section {
+  background: white;
+  border: 1px solid var(--rule);
+  margin-top: 24px;
+  overflow: hidden;
+}
+.section-header {
+  display: flex; align-items: baseline; gap: 14px;
+  padding: 22px 28px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.section-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--blue);
+  background: var(--blue-light);
+  padding: 3px 8px;
+  border-radius: 2px;
+  letter-spacing: .06em;
+}
+.section-title {
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--dark);
+  letter-spacing: -.01em;
+}
+.section-body { padding: 24px 28px; }
+
+/* ── KPI GRID ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.kpi-card {
+  background: var(--gray-light);
+  border: 1px solid var(--rule);
+  padding: 16px;
+  position: relative;
+}
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.kpi-card.blue::before { background: var(--blue); }
+.kpi-card.teal::before { background: var(--teal); }
+.kpi-card.red::before { background: var(--red); }
+.kpi-card.green::before { background: var(--green); }
+.kpi-val {
+  font-family: var(--serif);
+  font-size: 28px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.kpi-val.blue { color: var(--blue); }
+.kpi-val.teal { color: var(--teal); }
+.kpi-val.red { color: var(--red); }
+.kpi-val.green { color: var(--green); }
+.kpi-lbl { font-size: 11px; color: var(--gray); font-family: var(--mono); letter-spacing: .04em; }
+.kpi-delta { font-size: 11px; margin-top: 4px; font-family: var(--mono); }
+.kpi-delta.up { color: var(--teal); }
+.kpi-delta.dn { color: var(--red); }
+
+/* ── CHART AREA ── */
+.chart-section { margin-bottom: 24px; }
+.chart-label {
+  font-size: 11px; font-family: var(--mono); color: var(--gray);
+  letter-spacing: .06em; text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.chart-label::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+.chart-wrap { position: relative; width: 100%; }
+
+/* ── TABLE ── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  background: var(--dark);
+  color: white;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 500;
+}
+.data-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--sans);
+}
+.data-table tr:nth-child(even) td { background: var(--gray-light); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table .num { font-family: var(--mono); text-align: right; }
+.data-table .up-val { color: var(--teal); font-weight: 600; font-family: var(--mono); }
+.data-table .dn-val { color: var(--red); font-weight: 600; font-family: var(--mono); }
+.data-table .hi-val { color: var(--blue); font-weight: 600; font-family: var(--mono); }
+
+/* ── INSIGHT BOX ── */
+.insight {
+  border-left: 3px solid var(--blue);
+  background: var(--blue-light);
+  padding: 14px 18px;
+  margin-top: 20px;
+  font-size: 13px;
+  color: #1e3a5f;
+  line-height: 1.65;
+}
+.insight strong { font-weight: 600; }
+
+/* ── TWO COL ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+
+/* ── SWOT ── */
+.swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.swot-cell { padding: 20px; }
+.swot-cell.s { background: var(--green-light); }
+.swot-cell.w { background: var(--amber-light); }
+.swot-cell.o { background: var(--blue-light); }
+.swot-cell.t { background: var(--red-light); }
+.swot-head {
+  font-family: var(--serif);
+  font-size: 16px;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.swot-head.s { color: var(--green); }
+.swot-head.w { color: var(--amber); }
+.swot-head.o { color: var(--blue); }
+.swot-head.t { color: var(--red); }
+.swot-cell ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.swot-cell ul li { font-size: 12.5px; line-height: 1.5; padding-left: 14px; position: relative; }
+.swot-cell ul li::before { content: '—'; position: absolute; left: 0; opacity: .5; }
+
+/* ── SCENARIO TABLE ── */
+.scenario-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 20px; }
+.scenario-card {
+  border: 1px solid var(--rule);
+  padding: 18px;
+  text-align: center;
+}
+.scenario-card.bear { border-top: 3px solid var(--red); }
+.scenario-card.base { border-top: 3px solid var(--blue); }
+.scenario-card.bull { border-top: 3px solid var(--teal); }
+.scenario-tag { font-size: 10px; font-family: var(--mono); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+.scenario-card.bear .scenario-tag { color: var(--red); }
+.scenario-card.base .scenario-tag { color: var(--blue); }
+.scenario-card.bull .scenario-tag { color: var(--teal); }
+.scenario-fv { font-family: var(--serif); font-size: 28px; line-height: 1; }
+.scenario-card.bear .scenario-fv { color: var(--red); }
+.scenario-card.base .scenario-fv { color: var(--blue); }
+.scenario-card.bull .scenario-fv { color: var(--teal); }
+.scenario-up { font-size: 11px; font-family: var(--mono); color: var(--gray); margin-top: 4px; }
+.scenario-assm { font-size: 11px; color: var(--gray); margin-top: 10px; line-height: 1.5; }
+
+/* ── PROGRESS BARS ── */
+.ratio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.ratio-item { }
+.ratio-name { font-size: 11px; font-family: var(--mono); color: var(--gray); margin-bottom: 6px; letter-spacing: .04em; }
+.ratio-track { height: 6px; background: var(--rule); border-radius: 0; margin-bottom: 6px; }
+.ratio-fill { height: 6px; border-radius: 0; transition: width .6s ease; }
+.ratio-vals { display: flex; justify-content: space-between; font-size: 11px; font-family: var(--mono); }
+.ratio-old { color: var(--gray); }
+.ratio-new { font-weight: 600; }
+.ratio-new.up { color: var(--teal); }
+.ratio-new.dn { color: var(--red); }
+
+/* ── LEGEND ── */
+.legend { display: flex; gap: 16px; margin-top: 10px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; font-family: var(--mono); color: var(--gray); }
+.legend-dot { width: 10px; height: 10px; border-radius: 1px; flex-shrink: 0; }
+.legend-dot.dashed { background: none; border-bottom: 2px dashed; }
+
+/* ── STOCK METRICS ── */
+.stock-range { margin: 16px 0; }
+.stock-range-bar { height: 8px; background: var(--rule); border-radius: 0; position: relative; margin: 8px 0; }
+.stock-range-fill { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(90deg, var(--red-light), var(--blue-light)); }
+.stock-range-pin { position: absolute; top: -3px; width: 14px; height: 14px; background: var(--blue); border-radius: 50%; transform: translateX(-50%); border: 2px solid white; box-shadow: 0 0 0 1px var(--blue); }
+.stock-range-labels { display: flex; justify-content: space-between; font-size: 10px; font-family: var(--mono); color: var(--gray); }
+
+/* ── FOOTER ── */
+.footer {
+  margin-top: 40px;
+  padding: 20px 28px;
+  background: var(--gray-light);
+  border: 1px solid var(--rule);
+  font-size: 11px;
+  color: var(--gray);
+  font-family: var(--mono);
+  line-height: 1.7;
+}
+
+/* ── DIVIDER ── */
+.rule { border: none; border-top: 1px solid var(--rule); margin: 20px 0; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.section { animation: fadeUp .5s ease both; }
+.section:nth-child(2) { animation-delay: .05s; }
+.section:nth-child(3) { animation-delay: .1s; }
+.section:nth-child(4) { animation-delay: .15s; }
+.section:nth-child(5) { animation-delay: .2s; }
+.section:nth-child(6) { animation-delay: .25s; }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Equity Research Report · MBA Finance Project</div>
+  <h1>Zomato Ltd.<br><span>Financial Analysis</span></h1>
+  <div class="hero-sub">NSE: ZOMATO &nbsp;·&nbsp; May 2026 &nbsp;·&nbsp; DCF + Ratio + SWOT + Scenario Analysis</div>
+  <div class="hero-meta">
+    <div class="hero-metric">
+      <div class="hero-metric-val up">₹753</div>
+      <div class="hero-metric-lbl">DCF fair value</div>
+    </div>
+    <div class="hero-metric">
+      <div class="hero-metric-val down">₹243</div>
+      <div class="hero-metric-lbl">Market price</div>
+    </div>
+    <div class="hero-metric">
+      <div class="hero-metric-val up">+210%</div>
+      <div class="hero-metric-lbl">Upside potential</div>
+    </div>
+    <div class="hero-metric">
+      <div class="hero-metric-val">11%</div>
+      <div class="hero-metric-lbl">WACC used</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-strip">
+  <a class="nav-tab active" href="#dcf">01 · DCF</a>
+  <a class="nav-tab" href="#ratio">02 · Ratios</a>
+  <a class="nav-tab" href="#stock">03 · Stock</a>
+  <a class="nav-tab" href="#kpi">04 · KPIs</a>
+  <a class="nav-tab" href="#swot">05 · SWOT</a>
+  <a class="nav-tab" href="#scenario">06 · Scenarios</a>
+</div>
+
+<!-- 1. DCF -->
+<div class="section" id="dcf">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">DCF Analysis — Discounted Cash Flow Valuation</h2>
+  </div>
+  <div class="section-body">
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-val blue">₹753</div>
+        <div class="kpi-lbl">DCF fair value</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-val red">₹243</div>
+        <div class="kpi-lbl">Current market price</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-val green">210%</div>
+        <div class="kpi-lbl">Upside potential</div>
+        <div class="kpi-delta up">↑ at base assumptions</div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-val teal">11%</div>
+        <div class="kpi-lbl">WACC</div>
+        <div class="kpi-delta">Terminal growth: 4%</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="chart-label">Revenue forecast (₹ Crore)</div>
+        <div class="chart-wrap" style="height:200px">
+          <canvas id="revChart" role="img" aria-label="Revenue growth chart 2025 to 2028">Revenue grows from 10000 to 17280 crore at 20% CAGR.</canvas>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#1a5fb4"></div>Revenue</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#1d9e75;border-style:dashed"></div>FCF</div>
+        </div>
+      </div>
+      <div>
+        <div class="chart-label">Fair value vs market price</div>
+        <div class="chart-wrap" style="height:200px">
+          <canvas id="valChart" role="img" aria-label="Fair value 753 vs market price 243">Fair value ₹753, Market price ₹243.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <hr class="rule">
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Year</th>
+          <th class="num">Revenue (₹ Cr)</th>
+          <th class="num">Growth %</th>
+          <th class="num">FCF (₹ Cr)</th>
+          <th class="num">PV of FCF</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>2025</td><td class="num">10,000</td><td class="num">—</td><td class="num">800</td><td class="num">720</td></tr>
+        <tr><td>2026</td><td class="num hi-val">12,000</td><td class="num up-val">+20%</td><td class="num">1,050</td><td class="num">851</td></tr>
+        <tr><td>2027</td><td class="num hi-val">14,400</td><td class="num up-val">+20%</td><td class="num">1,320</td><td class="num">964</td></tr>
+        <tr><td>2028</td><td class="num hi-val">17,280</td><td class="num up-val">+20%</td><td class="num">1,600</td><td class="num">1,053</td></tr>
+      </tbody>
+    </table>
+
+    <div class="insight">
+      <strong>Analyst note:</strong> At an 11% WACC and 4% terminal growth rate, Zomato's DCF fair value lands at ₹753 — a 210% premium to the current market price of ₹243. The terminal value accounts for ~62% of total enterprise value, making the terminal growth rate assumption the single most sensitive input. A 1% reduction in terminal growth drops fair value to ~₹620.
+    </div>
+  </div>
+</div>
+
+<!-- 2. RATIO -->
+<div class="section" id="ratio">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Ratio Analysis — 2024 vs 2025</h2>
+  </div>
+  <div class="section-body">
+    <div class="ratio-grid">
+      <div class="ratio-item">
+        <div class="ratio-name">Return on Equity (ROE)</div>
+        <div class="ratio-track"><div class="ratio-fill" style="width:75%;background:#1a5fb4"></div></div>
+        <div class="ratio-vals"><span class="ratio-old">2024: 12%</span><span class="ratio-new up">2025: 15% ↑</span></div>
+      </div>
+      <div class="ratio-item">
+        <div class="ratio-name">Return on Assets (ROA)</div>
+        <div class="ratio-track"><div class="ratio-fill" style="width:62%;background:#1d9e75"></div></div>
+        <div class="ratio-vals"><span class="ratio-old">2024: 8%</span><span class="ratio-new up">2025: 10% ↑</span></div>
+      </div>
+      <div class="ratio-item">
+        <div class="ratio-name">Debt / Equity ratio</div>
+        <div class="ratio-track"><div class="ratio-fill" style="width:55%;background:#b45309"></div></div>
+        <div class="ratio-vals"><span class="ratio-old">2024: 1.4x</span><span class="ratio-new dn">2025: 1.1x ↓ (good)</span></div>
+      </div>
+      <div class="ratio-item">
+        <div class="ratio-name">Net Profit Margin</div>
+        <div class="ratio-track"><div class="ratio-fill" style="width:82%;background:#1a5fb4"></div></div>
+        <div class="ratio-vals"><span class="ratio-old">2024: 9%</span><span class="ratio-new up">2025: 13% ↑</span></div>
+      </div>
+    </div>
+
+    <div class="chart-label">Year-on-year ratio comparison</div>
+    <div class="chart-wrap" style="height:230px">
+      <canvas id="ratioChart" role="img" aria-label="Grouped bar chart comparing financial ratios 2024 vs 2025">ROE 12 to 15, ROA 8 to 10, D/E 1.4 to 1.1, Net Margin 9 to 13.</canvas>
+    </div>
+    <div class="legend" style="margin-top:10px">
+      <div class="legend-item"><div class="legend-dot" style="background:#b4b2a9"></div>2024</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1a5fb4"></div>2025</div>
+    </div>
+
+    <div class="insight">
+      <strong>Analyst insight:</strong> Improving net margins (+4pp) combined with declining leverage (D/E 1.4→1.1x) is a textbook signal of financial efficiency improvement. ROE expansion (+3pp) driven by profitability rather than leverage is a high-quality indicator. This pattern suggests Zomato's operational leverage is materialising as fixed costs scale over a growing revenue base.
+    </div>
+  </div>
+</div>
+
+<!-- 3. STOCK -->
+<div class="section" id="stock">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Stock Market Snapshot</h2>
+  </div>
+  <div class="section-body">
+    <div class="kpi-grid">
+      <div class="kpi-card green">
+        <div class="kpi-val green">₹320</div>
+        <div class="kpi-lbl">52-week high</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-val red">₹180</div>
+        <div class="kpi-lbl">52-week low</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-val blue">₹243</div>
+        <div class="kpi-lbl">Current price</div>
+        <div class="kpi-delta dn">Lower half of 52W range</div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-val teal">5M</div>
+        <div class="kpi-lbl">Avg daily volume</div>
+      </div>
+    </div>
+
+    <div class="stock-range">
+      <div style="font-size:11px;font-family:var(--mono);color:var(--gray);margin-bottom:6px;letter-spacing:.04em">52-WEEK PRICE RANGE — CURRENT POSITION</div>
+      <div class="stock-range-bar">
+        <div class="stock-range-fill" style="width:100%"></div>
+        <div class="stock-range-pin" style="left:45%"></div>
+      </div>
+      <div class="stock-range-labels">
+        <span>₹180 (Low)</span>
+        <span style="color:var(--blue);font-weight:600">₹243 current (45th percentile)</span>
+        <span>₹320 (High)</span>
+      </div>
+    </div>
+
+    <div class="chart-label">12-month simulated price movement</div>
+    <div class="chart-wrap" style="height:200px">
+      <canvas id="stockChart" role="img" aria-label="12-month price chart showing Zomato price movement between 180 and 320 rupees">Price ranged between 180 and 320 over 12 months, currently at 243.</canvas>
+    </div>
+
+    <div class="insight">
+      <strong>Analyst commentary:</strong> Zomato is currently trading in the lower half of its 52-week range, 35% above the annual low of ₹180 but 24% below the annual high of ₹320. At ₹243, the stock trades at a 68% discount to our DCF fair value estimate of ₹753. Key near-term catalyst: quarterly margin improvement data. Key risk: downward revision of growth assumptions.
+    </div>
+  </div>
+</div>
+
+<!-- 4. KPI -->
+<div class="section" id="kpi">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Company KPI Dashboard</h2>
+  </div>
+  <div class="section-body">
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-val blue">20%</div>
+        <div class="kpi-lbl">Revenue growth YoY</div>
+        <div class="kpi-delta up">↑ Consistent</div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-val teal">16%</div>
+        <div class="kpi-lbl">EBITDA margin</div>
+        <div class="kpi-delta up">↑ Expanding</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-val green">28%</div>
+        <div class="kpi-lbl">PAT growth YoY</div>
+        <div class="kpi-delta up">↑ Outpacing revenue</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-val blue">₹1.2T</div>
+        <div class="kpi-lbl">Market capitalisation</div>
+        <div class="kpi-delta">Large-cap</div>
+      </div>
+    </div>
+
+    <div class="chart-label">Free cash flow build-up (₹ Crore)</div>
+    <div class="chart-wrap" style="height:200px">
+      <canvas id="fcfChart" role="img" aria-label="Free cash flow bar chart growing from 800 to 1600 crore">FCF: 2025 ₹800 Cr, 2026 ₹1,050 Cr, 2027 ₹1,320 Cr, 2028 ₹1,600 Cr.</canvas>
+    </div>
+
+    <hr class="rule">
+
+    <table class="data-table">
+      <thead>
+        <tr><th>KPI</th><th class="num">Value</th><th>Signal</th><th>Trend</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Revenue growth</td><td class="num hi-val">20%</td><td>Strong</td><td class="up-val">↑ Sustained</td></tr>
+        <tr><td>EBITDA margin</td><td class="num hi-val">16%</td><td>Healthy</td><td class="up-val">↑ Expanding</td></tr>
+        <tr><td>PAT growth</td><td class="num hi-val">28%</td><td>Excellent</td><td class="up-val">↑ Beats revenue</td></tr>
+        <tr><td>Market cap</td><td class="num">₹1.2T</td><td>Large-cap</td><td>Stable</td></tr>
+        <tr><td>Order volume growth</td><td class="num hi-val">18%</td><td>Healthy</td><td class="up-val">↑ GOV rising</td></tr>
+      </tbody>
+    </table>
+
+    <div class="insight">
+      <strong>Key signal:</strong> PAT growth of 28% outpacing revenue growth of 20% is the most important metric here. It confirms positive operating leverage — each additional rupee of revenue is generating more net profit than the previous one. FCF is projected to double from ₹800 Cr to ₹1,600 Cr by 2028, providing increasing capacity for reinvestment or debt reduction.
+    </div>
+  </div>
+</div>
+
+<!-- 5. SWOT -->
+<div class="section" id="swot">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2 class="section-title">Equity Research — SWOT Analysis</h2>
+  </div>
+  <div class="section-body">
+    <div class="swot-grid">
+      <div class="swot-cell s">
+        <div class="swot-head s">Strengths</div>
+        <ul>
+          <li>Market leader in Indian food delivery</li>
+          <li>Strong revenue growth momentum (20% CAGR)</li>
+          <li>Network effect moat — delivery density</li>
+          <li>Hyperpure B2B supply chain growing</li>
+          <li>Brand recognition in urban India</li>
+        </ul>
+      </div>
+      <div class="swot-cell w">
+        <div class="swot-head w">Weaknesses</div>
+        <ul>
+          <li>Thin delivery unit economics</li>
+          <li>High customer acquisition cost in Tier 2</li>
+          <li>Dependency on discounts for retention</li>
+          <li>Cash burn in quick commerce scaling</li>
+          <li>Low switching cost for consumers</li>
+        </ul>
+      </div>
+      <div class="swot-cell o">
+        <div class="swot-head o">Opportunities</div>
+        <ul>
+          <li>Quick commerce market expansion</li>
+          <li>B2B restaurant supply at scale</li>
+          <li>International market entry</li>
+          <li>Ad revenue monetisation potential</li>
+          <li>Tier 2/3 city penetration</li>
+        </ul>
+      </div>
+      <div class="swot-cell t">
+        <div class="swot-head t">Risks</div>
+        <ul>
+          <li>Swiggy competition intensifying</li>
+          <li>Regulatory / gig labour law changes</li>
+          <li>Macro slowdown reducing order frequency</li>
+          <li>Margin pressure from discounting wars</li>
+          <li>Growth assumption revision risk</li>
+        </ul>
+      </div>
+    </div>
+    <div class="insight" style="margin-top:20px">
+      <strong>Strategic verdict:</strong> Zomato's core moat — delivery density and brand recognition — is durable in the medium term. The biggest threat is not Swiggy's current position but the structural unit economics of food delivery at scale. The opportunity in Hyperpure (B2B restaurant supply) is underappreciated and could materially improve blended margins over 3–5 years.
+    </div>
+  </div>
+</div>
+
+<!-- 6. SCENARIO -->
+<div class="section" id="scenario">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2 class="section-title">Sensitivity &amp; Scenario Analysis</h2>
+  </div>
+  <div class="section-body">
+    <div class="scenario-grid">
+      <div class="scenario-card bear">
+        <div class="scenario-tag">Bear case</div>
+        <div class="scenario-fv">₹380</div>
+        <div class="scenario-up">+56% upside from ₹243</div>
+        <div class="scenario-assm">Growth: 12%<br>WACC: 13%<br>Terminal: 3%</div>
+      </div>
+      <div class="scenario-card base">
+        <div class="scenario-tag">Base case</div>
+        <div class="scenario-fv">₹753</div>
+        <div class="scenario-up">+210% upside from ₹243</div>
+        <div class="scenario-assm">Growth: 20%<br>WACC: 11%<br>Terminal: 4%</div>
+      </div>
+      <div class="scenario-card bull">
+        <div class="scenario-tag">Bull case</div>
+        <div class="scenario-fv">₹1,100</div>
+        <div class="scenario-up">+353% upside from ₹243</div>
+        <div class="scenario-assm">Growth: 28%<br>WACC: 9%<br>Terminal: 5%</div>
+      </div>
+    </div>
+
+    <hr class="rule">
+
+    <div class="chart-label">WACC sensitivity on fair value</div>
+    <div class="chart-wrap" style="height:200px">
+      <canvas id="sensitivityChart" role="img" aria-label="WACC sensitivity chart showing fair value range from 520 to 1100 at different WACC rates">At 9% WACC fair value is 1100, at 11% it is 753, at 13% it is 520.</canvas>
+    </div>
+
+    <div class="insight">
+      <strong>Key sensitivity:</strong> A 2% increase in WACC (from 11% to 13%) reduces fair value from ₹753 to ~₹520 — still 114% above market price. Even in the most conservative bear case (12% growth, 13% WACC), Zomato shows meaningful upside from current levels. This suggests the current market price is pricing in substantial pessimism about long-term growth prospects.
+    </div>
+
+    <hr class="rule">
+
+    <table class="data-table" style="margin-top:0">
+      <thead>
+        <tr><th>WACC</th><th class="num">Growth 12%</th><th class="num">Growth 20%</th><th class="num">Growth 28%</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="hi-val" style="font-family:var(--mono)">9%</td><td class="num">₹620</td><td class="num up-val">₹920</td><td class="num up-val">₹1,100</td></tr>
+        <tr><td class="hi-val" style="font-family:var(--mono)">11%</td><td class="num">₹480</td><td class="num up-val">₹753</td><td class="num up-val">₹890</td></tr>
+        <tr><td class="hi-val" style="font-family:var(--mono)">13%</td><td class="num dn-val">₹380</td><td class="num">₹520</td><td class="num up-val">₹680</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Disclaimer: This report is prepared for educational purposes as part of an MBA Finance learning journey and does not constitute investment advice. All projections are illustrative and based on publicly available information and reasonable assumptions. Actual results may vary materially. Consult a SEBI-registered financial advisor before making investment decisions.<br><br>
+  Prepared by: MBA Finance Student &nbsp;·&nbsp; May 2026 &nbsp;·&nbsp; Analysis methodology: DCF, Ratio Analysis, SWOT, Sensitivity Analysis
+</div>
+
+</div><!-- end page -->
+
+<script>
+const gc = '#e2e2de';
+const tc = '#9ca3af';
+const base = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{legend:{display:false}},
+  scales:{
+    x:{grid:{color:gc},ticks:{color:tc,font:{size:10,family:"'DM Mono', monospace"}},border:{display:false}},
+    y:{grid:{color:gc},ticks:{color:tc,font:{size:10,family:"'DM Mono', monospace"}},border:{display:false}}
+  }
+};
+
+new Chart(document.getElementById('revChart'),{
+  type:'line',
+  data:{
+    labels:['2025','2026','2027','2028'],
+    datasets:[
+      {label:'Revenue',data:[10000,12000,14400,17280],borderColor:'#1a5fb4',backgroundColor:'rgba(26,95,180,0.07)',borderWidth:2.5,pointBackgroundColor:'#1a5fb4',pointRadius:5,tension:.4,fill:true},
+      {label:'FCF',data:[800,1050,1320,1600],borderColor:'#1d9e75',borderWidth:2,borderDash:[6,4],pointBackgroundColor:'#1d9e75',pointRadius:4,tension:.4,fill:false}
+    ]
+  },
+  options:{...base,scales:{
+    x:{grid:{color:gc},ticks:{color:tc,font:{size:10}},border:{display:false}},
+    y:{grid:{color:gc},ticks:{color:tc,font:{size:10},callback:v=>v>=1000?'₹'+(v/1000)+'k':v},border:{display:false}}
+  }}
+});
+
+new Chart(document.getElementById('valChart'),{
+  type:'bar',
+  data:{
+    labels:['DCF fair value','Market price'],
+    datasets:[{data:[753,243],backgroundColor:['#1a5fb4','#c0392b'],borderWidth:0,borderRadius:2,borderSkipped:false}]
+  },
+  options:{...base,indexAxis:'y',scales:{
+    y:{grid:{display:false},ticks:{color:tc,font:{size:10}},border:{display:false}},
+    x:{grid:{color:gc},ticks:{color:tc,font:{size:10},callback:v=>'₹'+v},border:{display:false},max:900}
+  },plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' ₹'+ctx.parsed.x}}}}
+});
+
+new Chart(document.getElementById('ratioChart'),{
+  type:'bar',
+  data:{
+    labels:['ROE','ROA','D/E ratio','Net margin'],
+    datasets:[
+      {label:'2024',data:[12,8,14,9],backgroundColor:'#b4b2a9',borderWidth:0,borderRadius:2},
+      {label:'2025',data:[15,10,11,13],backgroundColor:'#1a5fb4',borderWidth:0,borderRadius:2}
+    ]
+  },
+  options:{...base,scales:{
+    x:{grid:{display:false},ticks:{color:tc,font:{size:10}},border:{display:false}},
+    y:{grid:{color:gc},ticks:{color:tc,font:{size:10},callback:v=>v+'%'},border:{display:false}}
+  }}
+});
+
+const months=['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
+const prices=[195,210,232,245,228,218,240,255,248,263,243,243];
+new Chart(document.getElementById('stockChart'),{
+  type:'line',
+  data:{
+    labels:months,
+    datasets:[
+      {data:prices,borderColor:'#1a5fb4',backgroundColor:'rgba(26,95,180,0.05)',borderWidth:2,pointRadius:2,tension:.35,fill:true},
+      {data:Array(12).fill(320),borderColor:'#2d6a1e',borderWidth:1,borderDash:[4,4],pointRadius:0,label:'52W High'},
+      {data:Array(12).fill(180),borderColor:'#c0392b',borderWidth:1,borderDash:[4,4],pointRadius:0,label:'52W Low'}
+    ]
+  },
+  options:{...base,scales:{
+    x:{grid:{display:false},ticks:{color:tc,font:{size:9},maxTicksLimit:8},border:{display:false}},
+    y:{grid:{color:gc},ticks:{color:tc,font:{size:10},callback:v=>'₹'+v},border:{display:false},min:150,max:360}
+  }}
+});
+
+new Chart(document.getElementById('fcfChart'),{
+  type:'bar',
+  data:{
+    labels:['2025','2026','2027','2028'],
+    datasets:[{data:[800,1050,1320,1600],backgroundColor:['#9fe1cb','#5dcaa5','#1d9e75','#0f6e56'],borderWidth:0,borderRadius:3}]
+  },
+  options:{...base,scales:{
+    x:{grid:{display:false},ticks:{color:tc,font:{size:10}},border:{display:false}},
+    y:{grid:{color:gc},ticks:{color:tc,font:{size:10},callback:v=>'₹'+v},border:{display:false}}
+  },plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' ₹'+ctx.parsed.y+' Cr'}}}}
+});
+
+new Chart(document.getElementById('sensitivityChart'),{
+  type:'line',
+  data:{
+    labels:['9% WACC','10% WACC','11% WACC','12% WACC','13% WACC'],
+    datasets:[
+      {label:'Growth 12%',data:[620,545,480,430,380],borderColor:'#c0392b',borderWidth:2,borderDash:[5,4],pointRadius:4,pointBackgroundColor:'#c0392b',tension:.3},
+      {label:'Growth 20%',data:[920,830,753,630,520],borderColor:'#1a5fb4',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#1a5fb4',tension:.3},
+      {label:'Growth 28%',data:[1100,990,890,780,680],borderColor:'#1d9e75',borderWidth:2,pointRadius:4,pointBackgroundColor:'#1d9e75',tension:.3}
+    ]
+  },
+  options:{...base,plugins:{legend:{display:true,position:'bottom',labels:{font:{size:10,family:"'DM Mono',monospace"},boxWidth:10,padding:16,color:'#6b7280'}}},
+    scales:{
+      x:{grid:{color:gc},ticks:{color:tc,font:{size:10}},border:{display:false}},
+      y:{grid:{color:gc},ticks:{color:tc,font:{size:10},callback:v=>'₹'+v},border:{display:false}}
+    }
+  }
+});
+
+document.querySelectorAll('.nav-tab').forEach(tab=>{
+  tab.addEventListener('click', function(){
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
